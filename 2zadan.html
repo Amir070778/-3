@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Internet Troubleshooter: Interactive Guide</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: #0c4a6e;
+      line-height: 1.6;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+      padding: 28px 0;
+    }
+    h1 {
+      font-size: 38px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #0ea5e9, #0d9488);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      color: #38bdf8;
+      margin-top: 10px;
+      font-size: 18px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .problem {
+      background: white;
+      border-radius: 22px;
+      padding: 32px;
+      margin-bottom: 40px;
+      box-shadow: 0 8px 24px rgba(0, 100, 200, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .problem:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 100, 200, 0.12);
+    }
+    .problem::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(to bottom, #0ea5e9, #0d9488);
+    }
+    h2 {
+      font-size: 24px;
+      margin-bottom: 18px;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h2::before {
+      content: "🔧";
+      font-size: 22px;
+    }
+    .explanation {
+      background: #f0f9ff;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      color: #0891b2;
+      border-left: 4px solid #0ea5e9;
+      line-height: 1.7;
+    }
+    .feedback {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+      font-size: 15px;
+      color: #334155;
+      border-left: 4px solid #64748b;
+      display: none;
+    }
+    .feedback.show {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .vis-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+      margin: 20px 0;
+      gap: 28px;
+      position: relative;
+    }
+
+    /* Wi-Fi */
+    .wifi-toggle {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #f8fafc;
+      padding: 12px 18px;
+      border-radius: 18px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 68px;
+      height: 34px;
+      background: #ef4444;
+      border-radius: 17px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .toggle-switch.on {
+      background: #10b981;
+    }
+    .toggle-knob {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 26px;
+      height: 26px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .toggle-switch.on .toggle-knob {
+      transform: translateX(34px);
+    }
+
+    /* Router */
+    .router-device {
+      text-align: center;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 18px;
+      position: relative;
+      width: 180px;
+      border: 2px solid #e2e8f0;
+    }
+    .router-icon {
+      font-size: 54px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+    .reboot-btn {
+      width: 34px;
+      height: 34px;
+      background: #ef4444;
+      border-radius: 50%;
+      cursor: pointer;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    }
+    .reboot-btn.pressed {
+      transform: translateX(-50%) scale(0.8) translateY(2px);
+      background: #dc2626;
+      box-shadow: 0 1px 3px rgba(239, 68, 68, 0.6);
+    }
+    .reboot-btn.done {
+      background: #10b981;
+      cursor: default;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+    }
+    .indicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .indicator {
+      width: 12px;
+      height: 12px;
+      background: #94a3b8;
+      border-radius: 50%;
+    }
+    .indicator.blink { animation: blink 0.7s infinite; }
+    .indicator.off { background: #cbd5e1; }
+    .indicator.on { background: #10b981; }
+
+    /* Cable */
+    .cable-scene {
+      position: relative;
+      width: 340px;
+      height: 100px;
+      margin: 0 auto;
+    }
+    .device-end {
+      position: absolute;
+      top: 35px;
+      font-size: 38px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+    }
+    .left-device { left: 0; }
+    .right-device { right: 0; }
+    .cable-path {
+      position: absolute;
+      top: 50%;
+      left: 65px;
+      width: 210px;
+      height: 8px;
+      background: #64748b;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .cable-broken {
+      background: repeating-linear-gradient(
+        to right,
+        #64748b 0%,
+        #64748b 42px,
+        transparent 42px,
+        transparent 52px,
+        #64748b 52px
+      );
+    }
+    .cable-handle {
+      position: absolute;
+      top: -14px;
+      left: 160px;
+      width: 46px;
+      height: 30px;
+      background: #dc2626;
+      border-radius: 8px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      user-select: none;
+      box-shadow: 0 4px 8px rgba(220, 38, 38, 0.5);
+      transition: all 0.2s;
+    }
+    .cable-handle.dragging {
+      cursor: grabbing;
+      box-shadow: 0 6px 12px rgba(220, 38, 38, 0.7);
+    }
+    .cable-handle.fixed {
+      background: #10b981;
+      cursor: default;
+      box-shadow: 0 4px 8px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Browser */
+    .cache-area {
+      position: relative;
+      width: 230px;
+      height: 140px;
+      margin: 0 auto;
+    }
+    .browser-window {
+      width: 100%;
+      height: 100%;
+      border: 3px solid #cbd5e1;
+      border-radius: 14px;
+      background: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .browser-header {
+      height: 30px;
+      background: #f1f5f9;
+      border-top-left-radius: 11px;
+      border-top-right-radius: 11px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 6px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .red { background: #ef4444; }
+    .yellow { background: #f59e0b; }
+    .green { background: #10b981; }
+    .browser-content {
+      height: calc(100% - 30px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      padding: 10px;
+      text-align: center;
+    }
+    .old-content { color: #dc2626; background: #fee2e2; }
+    .loading { 
+      color: #f59e0b; 
+      background: #fffbeb; 
+      animation: pulse 1.5s infinite;
+    }
+    .new-content { 
+      color: #16a34a; 
+      background: #dcfce7; 
+      display: none; 
+    }
+
+    /* Websites */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .site-card {
+      text-align: center;
+      padding: 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+    .site-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+    .site-status {
+      font-size: 12px;
+      margin-top: 6px;
+      opacity: 0.8;
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid #f59e0b;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 4px;
+      display: none;
+    }
+    .error { color: #ef4444; }
+    .success-site { color: #10b981; }
+
+    .result {
+      margin-top: 20px;
+      font-weight: 600;
+      min-height: 26px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #dbeafe;
+      display: none;
+      color: #1d4ed8;
+      border-left: 4px solid #3b82f6;
+    }
+    .result.show {
+      display: block;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .success { color: #059669; background: #dcfce7; border-left-color: #10b981; }
+    .info { color: #0284c7; background: #dbeafe; border-left-color: #3b82f6; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 700px) {
+      .vis-area {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .cable-scene { width: 280px; }
+      .cable-path { width: 160px; left: 60px; }
+      .cable-handle { left: 140px; }
+      .sites-grid { grid-template-columns: 1fr; max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛠️ Internet Troubleshooter: Interactive Guide</h1>
+      
+    </header>
+
+    <!-- Problem 1 -->
+    <div class="problem">
+      <h2>Wi-Fi is disabled on your laptop</h2>
+      <div class="explanation">
+        Wi-Fi can be turned off in your operating system. This is a common reason why your laptop “doesn’t see the network,” even though the router is working.
+        <strong>Flip the Wi-Fi toggle to the “On” position.</strong>
+      </div>
+      <div class="vis-area">
+        <div style="font-size: 46px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">💻</div>
+        <div class="wifi-toggle">
+          <span>Off</span>
+          <div class="toggle-switch" id="wifiToggle" onclick="toggleWiFi()">
+            <div class="toggle-knob"></div>
+          </div>
+          <span>On</span>
+        </div>
+      </div>
+      <div class="result" id="res1"></div>
+      <div class="feedback" id="fb1">
+        When Wi-Fi is enabled, your laptop starts scanning for available networks. If a known network is found, it connects automatically. The broken connection line disappears because the radio signal is restored.
+      </div>
+    </div>
+
+    <!-- Problem 2 -->
+    <div class="problem">
+      <h2>Router is frozen</h2>
+      <div class="explanation">
+        A router is a small computer. Sometimes its software freezes due to overload or a glitch. The LEDs start blinking erratically. To recover, you need to perform a <strong>forced reboot</strong> by holding the Reset or Power button for 2 seconds.
+      </div>
+      <div class="vis-area">
+        <div class="router-device">
+          <div class="router-icon">📡</div>
+          <div class="indicators">
+            <div class="indicator blink" id="ind1"></div>
+            <div class="indicator blink" id="ind2"></div>
+            <div class="indicator blink" id="ind3"></div>
+          </div>
+          <div class="reboot-btn" id="rebootBtn" 
+               onmousedown="startReboot()" 
+               onmouseup="endReboot()"
+               ontouchstart="startReboot()"
+               ontouchend="endReboot()"></div>
+        </div>
+      </div>
+      <div class="result" id="res2"></div>
+      <div class="feedback" id="fb2">
+        While holding the button, the router first turns off all LEDs — this means it’s safely shutting down processes. After ~10 seconds, it boots up again. Solid green LEDs mean: “I’m alive and sharing internet.” This is standard behavior for most home routers.
+      </div>
+    </div>
+
+    <!-- Problem 3 -->
+    <div class="problem">
+      <h2>Ethernet cable is unplugged</h2>
+      <div class="explanation">
+        The network cable (patch cord) can fall out of the RJ-45 port if moved carelessly. This breaks the physical connection between devices. To fix it, <strong>insert the connector until you hear a click</strong>.
+      </div>
+      <div class="vis-area">
+        <div class="cable-scene">
+          <div class="device-end left-device">💻</div>
+          <div class="cable-path cable-broken" id="cablePath"></div>
+          <div class="device-end right-device">📡</div>
+          <div class="cable-handle" id="cableHandle" 
+               onmousedown="startDrag(event)"
+               ontouchstart="startDragTouch(event)"
+               draggable="false">🔌</div>
+        </div>
+      </div>
+      <div class="result" id="res3"></div>
+      <div class="feedback" id="fb3">
+        The RJ-45 connector has a plastic latch. When fully inserted, you hear a “click” — the latch snaps into the port housing. Without this, the connection is unreliable: even a light touch can disconnect it again. In our simulation, the green ✓ symbol represents this audible click.
+      </div>
+    </div>
+
+    <!-- Problem 4 -->
+    <div class="problem">
+      <h2>Browser shows an outdated website version</h2>
+      <div class="explanation">
+        Browsers store copies of web pages in <strong>cache</strong> to load them faster. But if the site was updated and you still see the old version, you need to clear the cache. This is like “resetting the browser’s memory” for that site.
+      </div>
+      <div class="vis-area">
+        <div class="cache-area">
+          <div class="browser-window">
+            <div class="browser-header">
+              <div class="dot red"></div>
+              <div class="dot yellow"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="browser-content old-content" id="browserContent">404<br>Old version</div>
+          </div>
+          <div style="position:absolute; top:50%; right:-70px; transform:translateY(-50%); color:#0ea5e9; font-size:28px; cursor:pointer;" onclick="clearBrowserCache()">➡️</div>
+        </div>
+      </div>
+      <div class="result" id="res4"></div>
+      <div class="feedback" id="fb4">
+        When clearing the cache, the browser deletes local files (HTML, CSS, JS, images) and downloads everything fresh from the server on the next request. This guarantees you see the latest version. In real life, you can do this with Ctrl+F5 (Windows) or Cmd+Shift+R (Mac).
+      </div>
+    </div>
+
+    <!-- Problem 5 -->
+    <div class="problem">
+      <h2>One website isn’t loading</h2>
+      <div class="explanation">
+        If some websites work while others don’t, the issue is likely not your internet—but the website itself. To confirm, <strong>test multiple independent services</strong>.
+      </div>
+      <div class="vis-area">
+        <div class="sites-grid">
+          <div class="site-card" onclick="testSite('google')">
+            <div>🌐</div>
+            <div>Google</div>
+            <div class="site-status">—</div>
+          </div>
+          <div class="site-card" onclick="testSite('news')">
+            <div>📰</div>
+            <div>News Site</div>
+            <div class="site-status">—</div>
+          </div>
+          <div class="site-card" onclick="testSite('shop')">
+            <div>🛒</div>
+            <div>Online Shop</div>
+            <div class="site-status">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="result" id="res5"></div>
+      <div class="feedback" id="fb5">
+        Google is a highly reliable global service. If it works, your internet is fine. A news site might load slowly due to server overload. An online shop could be completely down—perhaps due to a DDoS attack or maintenance. This diagnostic method helps you understand: you don’t need to fix your router; just wait for the site to come back online.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Wi-Fi
+    function toggleWiFi() {
+      const toggle = document.getElementById('wifiToggle');
+      if (toggle.classList.contains('on')) return;
+      
+      toggle.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        toggle.style.transform = '';
+        toggle.classList.add('on');
+        document.getElementById('res1').innerHTML = '✅ Wi-Fi enabled. Laptop is scanning for networks.';
+        document.getElementById('res1').className = 'result show success';
+        document.getElementById('fb1').className = 'feedback show';
+      }, 100);
+    }
+
+    // 2. Router
+    let rebootStart = 0;
+    let isHolding = false;
+    
+    function startReboot() {
+      const btn = document.getElementById('rebootBtn');
+      if (btn.classList.contains('done')) return;
+      
+      isHolding = true;
+      btn.classList.add('pressed');
+      rebootStart = Date.now();
+      
+      setTimeout(() => {
+        if (isHolding) {
+          document.getElementById('ind1').classList.remove('blink');
+          document.getElementById('ind1').classList.add('off');
+        }
+      }, 300);
+      setTimeout(() => {
+        if (isHolding) {
+          document.getElementById('ind2').classList.remove('blink');
+          document.getElementById('ind2').classList.add('off');
+        }
+      }, 600);
+      setTimeout(() => {
+        if (isHolding) {
+          document.getElementById('ind3').classList.remove('blink');
+          document.getElementById('ind3').classList.add('off');
+        }
+      }, 900);
+      
+      setTimeout(() => {
+        if (isHolding && Date.now() - rebootStart >= 1000) {
+          finishReboot();
+        }
+      }, 1000);
+    }
+    
+    function endReboot() {
+      isHolding = false;
+      document.getElementById('rebootBtn').classList.remove('pressed');
+    }
+    
+    function finishReboot() {
+      const btn = document.getElementById('rebootBtn');
+      const inds = [1,2,3].map(i => document.getElementById(`ind${i}`));
+      
+      btn.classList.remove('pressed');
+      btn.classList.add('done');
+      
+      setTimeout(() => inds[0].className = 'indicator on', 200);
+      setTimeout(() => inds[1].className = 'indicator on', 400);
+      setTimeout(() => inds[2].className = 'indicator on', 600);
+      
+      document.getElementById('res2').innerHTML = '✅ Router rebooted. Network restored!';
+      document.getElementById('res2').className = 'result show success';
+      document.getElementById('fb2').className = 'feedback show';
+    }
+
+    // 3. Cable
+    let isDragging = false;
+    function startDrag(e) {
+      const handle = document.getElementById('cableHandle');
+      if (handle.classList.contains('fixed')) return;
+      
+      isDragging = true;
+      handle.classList.add('dragging');
+      document.addEventListener('mousemove', dragCable);
+      document.addEventListener('mouseup', stopDrag);
+      e.preventDefault();
+    }
+    function startDragTouch(e) {
+      const handle = document.getElementById('cableHandle');
+      if (handle.classList.contains('fixed')) return;
+      
+      isDragging = true;
+      handle.classList.add('dragging');
+      document.addEventListener('touchmove', dragCableTouch);
+      document.addEventListener('touchend', stopDrag);
+      e.preventDefault();
+    }
+    function dragCable(e) {
+      if (!isDragging) return;
+      const handle = document.getElementById('cableHandle');
+      const rect = handle.parentElement.getBoundingClientRect();
+      let x = e.clientX - rect.left - 23;
+      x = Math.max(120, Math.min(200, x));
+      handle.style.left = x + 'px';
+      
+      if (x > 180) {
+        fixCableReal();
+      }
+    }
+    function dragCableTouch(e) {
+      if (!isDragging || !e.touches[0]) return;
+      const handle = document.getElementById('cableHandle');
+      const rect = handle.parentElement.getBoundingClientRect();
+      let x = e.touches[0].clientX - rect.left - 23;
+      x = Math.max(120, Math.min(200, x));
+      handle.style.left = x + 'px';
+      
+      if (x > 180) {
+        fixCableReal();
+      }
+    }
+    function stopDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      document.getElementById('cableHandle').classList.remove('dragging');
+      document.removeEventListener('mousemove', dragCable);
+      document.removeEventListener('mouseup', stopDrag);
+      document.removeEventListener('touchmove', dragCableTouch);
+      document.removeEventListener('touchend', stopDrag);
+    }
+    function fixCableReal() {
+      const handle = document.getElementById('cableHandle');
+      const path = document.getElementById('cablePath');
+      if (handle.classList.contains('fixed')) return;
+      
+      handle.classList.add('fixed');
+      handle.innerHTML = '✓';
+      handle.style.left = '200px';
+      path.className = 'cable-path';
+      
+      handle.style.transform = 'scale(1.2)';
+      setTimeout(() => {
+        handle.style.transform = '';
+        document.getElementById('res3').innerHTML = '✅ Cable clicked into place. Connection is secure.';
+        document.getElementById('res3').className = 'result show success';
+        document.getElementById('fb3').className = 'feedback show';
+      }, 150);
+    }
+
+    // 4. Browser
+    function clearBrowserCache() {
+      const content = document.getElementById('browserContent');
+      if (content.classList.contains('new-content')) return;
+      
+      content.className = 'browser-content loading';
+      content.innerHTML = '🔄<br>Clearing cache...';
+      
+      setTimeout(() => {
+        content.className = 'browser-content new-content';
+        content.innerHTML = '✅<br>Site updated!';
+        document.getElementById('res4').innerHTML = '✅ Cache cleared. You’re now viewing the latest version.';
+        document.getElementById('res4').className = 'result show success';
+        document.getElementById('fb4').className = 'feedback show';
+      }, 1500);
+    }
+
+    // 5. Websites
+    let tested = new Set();
+    function testSite(name) {
+      if (tested.has(name)) return;
+      tested.add(name);
+      
+      const cards = document.querySelectorAll('.site-card');
+      const card = [...cards].find(c => c.onclick.toString().includes(`'${name}'`));
+      const statusEl = card.querySelector('.site-status');
+      
+      if (name === 'google') {
+        card.style.borderColor = '#10b981';
+        card.style.background = '#ecfdf5';
+        statusEl.textContent = '✅ Works';
+        statusEl.className = 'site-status success-site';
+      } 
+      else if (name === 'news') {
+        const spinner = document.createElement('div');
+        spinner.className = 'spinner';
+        statusEl.textContent = '';
+        statusEl.appendChild(spinner);
+        spinner.style.display = 'block';
+        
+        setTimeout(() => {
+          spinner.style.display = 'none';
+          statusEl.textContent = '⚠️ Slow';
+          statusEl.style.color = '#f59e0b';
+        }, 2500);
+      } 
+      else if (name === 'shop') {
+        card.style.borderColor = '#ef4444';
+        card.style.background = '#fef2f2';
+        statusEl.textContent = '❌ Down';
+        statusEl.className = 'site-status error';
+      }
+      
+      if (tested.size >= 2) {
+        setTimeout(() => {
+          document.getElementById('res5').innerHTML = 
+            '🔍 Diagnosis complete:<br>' +
+            '✅ Google works → your internet is fine.<br>' +
+            '❌ Online shop is down → issue is on their side.';
+          document.getElementById('res5').className = 'result show info';
+          document.getElementById('fb5').className = 'feedback show';
+        }, name === 'news' ? 2600 : 100);
+      }
+    }
+  </script>
+</body>
+</html>

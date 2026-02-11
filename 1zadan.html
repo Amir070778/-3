@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>How Websites Load — Apple Glass</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --apple-blue: #007aff;
+      --apple-green: #30d158;
+      --apple-orange: #ff9f0a;
+      --apple-red: #ff453a;
+      --text-primary: #1d1e21;
+      --text-secondary: #6e778c;
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(240, 240, 245, 0.85);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      background: linear-gradient(132deg, #f5f7ff 0%, #edf0ff 100%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 28px 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin: 36px 0 28px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      background: linear-gradient(120deg, var(--apple-blue), #5e5ce6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 620px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+
+    /* Timeline with glass effect */
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 52px 0 64px;
+      padding: 0 12px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 50px;
+      left: 44px;
+      right: 44px;
+      height: 2px;
+      background: rgba(0, 122, 255, 0.12);
+      z-index: 1;
+      border-radius: 2px;
+    }
+
+    .step-slot {
+      width: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-placeholder {
+      width: 74px;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #6a728f;
+      border-radius: 50%;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.03),
+        0 0 0 1px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Steps bank — true Apple glass panel */
+    .steps-bank {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 20px;
+      justify-content: center;
+      margin: 32px 0;
+      padding: 28px;
+      border-radius: 24px;
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.05),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .draggable-step {
+      width: 100%;
+      padding: 18px 10px;
+      border-radius: 18px;
+      cursor: grab;
+      text-align: center;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(245, 245, 250, 0.9);
+      box-shadow: 
+        0 3px 12px rgba(0, 0, 0, 0.05),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .draggable-step:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 122, 255, 0.35);
+      box-shadow: 
+        0 8px 24px rgba(0, 122, 255, 0.12),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    }
+
+    .step-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: var(--apple-blue);
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05));
+    }
+
+    .step-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    /* Controls — Apple pill buttons */
+    .controls {
+      text-align: center;
+      margin: 30px 0;
+    }
+
+    button {
+      padding: 12px 28px;
+      margin: 0 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 4px 14px rgba(0, 0, 0, 0.06),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      color: var(--text-primary);
+    }
+
+    #checkBtn { background: rgba(0, 122, 255, 0.12); color: var(--apple-blue); }
+    #resetBtn { background: rgba(255, 69, 58, 0.12); color: var(--apple-red); }
+    #hintBtn { background: rgba(255, 159, 10, 0.12); color: var(--apple-orange); }
+    #explainBtn { background: rgba(48, 209, 88, 0.12); color: var(--apple-green); }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 
+        0 6px 20px rgba(0, 0, 0, 0.1),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+    }
+
+    .feedback {
+      text-align: center;
+      margin: 26px 0;
+      min-height: 28px;
+      font-weight: 500;
+      font-size: 1.1rem;
+      padding: 0 12px;
+    }
+
+    .success { color: var(--apple-green); }
+    .error { color: var(--apple-red); }
+    .hint { color: var(--apple-orange); }
+
+    /* Explanation panel — elevated glass */
+    .explanation-panel {
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      padding: 24px;
+      border-radius: 22px;
+      margin-top: 28px;
+      font-size: 15px;
+      display: none;
+      box-shadow: 
+        0 10px 36px rgba(0, 0, 0, 0.07),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .explanation-panel.active {
+      display: block;
+      animation: fadeIn 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .exp-title {
+      font-weight: 600;
+      color: var(--apple-blue);
+      margin-bottom: 12px;
+      font-size: 1.25rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      color: #8a91a5;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 620px) {
+      .timeline { flex-wrap: wrap; gap: 32px; justify-content: center; }
+      .timeline::before { display: none; }
+      .step-slot { width: 72px; }
+      .draggable-step { width: 96px; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1><i class="fas fa-network-wired"></i> How Websites Load</h1>
+    <p class="subtitle">Drag the steps into the correct order — Apple design, perfect clarity</p>
+  </header>
+
+  <div class="timeline" id="timeline">
+    <div class="step-slot"><div class="step-placeholder">1</div></div>
+    <div class="step-slot"><div class="step-placeholder">2</div></div>
+    <div class="step-slot"><div class="step-placeholder">3</div></div>
+    <div class="step-slot"><div class="step-placeholder">4</div></div>
+    <div class="step-slot"><div class="step-placeholder">5</div></div>
+    <div class="step-slot"><div class="step-placeholder">6</div></div>
+    <div class="step-slot"><div class="step-placeholder">7</div></div>
+  </div>
+
+  <div class="steps-bank" id="stepsBank"></div>
+
+  <div class="controls">
+    <button id="checkBtn"><i class="fas fa-check"></i> Check</button>
+    <button id="resetBtn"><i class="fas fa-redo"></i> Reset</button>
+    <button id="hintBtn"><i class="fas fa-lightbulb"></i> Hint</button>
+    <button id="explainBtn"><i class="fas fa-book-open"></i> Explain</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="explanation-panel" id="explanationPanel">
+    <div class="exp-title">How It Works:</div>
+    <ul style="padding-left: 24px; color: #6e778c;">
+      <li><strong>You type URL</strong> — e.g. <code>example.com</code></li>
+      <li><strong>DNS Lookup</strong> — finds real IP address like a phone book</li>
+      <li><strong>Connect</strong> — browser connects to server via TCP/TLS</li>
+      <li><strong>HTTP Request</strong> — "Send me the homepage!"</li>
+      <li><strong>Server</strong> — processes request, prepares files</li>
+      <li><strong>HTTP Response</strong> — sends HTML, CSS, JS, images</li>
+      <li><strong>Render</strong> — browser builds and shows the page</li>
+    </ul>
+  </div>
+
+  <footer>
+  Amir Bogotov, 2026
+  </footer>
+</div>
+
+<!-- ТОТ ЖЕ САМЫЙ JS — БЕЗ ИЗМЕНЕНИЙ -->
+<script>
+  const stepsData = [
+    { id: 'you', icon: '👤', title: 'You type URL', correctPos: 0 },
+    { id: 'dns', icon: '📞', title: 'DNS Lookup', correctPos: 1 },
+    { id: 'connect', icon: '🔌', title: 'Connect', correctPos: 2 },
+    { id: 'request', icon: '📤', title: 'HTTP Request', correctPos: 3 },
+    { id: 'server', icon: '⚙️', title: 'Server', correctPos: 4 },
+    { id: 'response', icon: '📥', title: 'HTTP Response', correctPos: 5 },
+    { id: 'render', icon: '🖥️', title: 'Render Page', correctPos: 6 }
+  ];
+
+  const timelineSlots = document.querySelectorAll('.step-slot');
+  const stepsBank = document.getElementById('stepsBank');
+  const feedbackEl = document.getElementById('feedback');
+  const explanationPanel = document.getElementById('explanationPanel');
+
+  let currentOrder = Array(timelineSlots.length).fill(null);
+  let mistakes = 0;
+
+  function createStepElement(step) {
+    const el = document.createElement('div');
+    el.className = 'draggable-step';
+    el.dataset.id = step.id;
+    el.innerHTML = `<div class="step-icon">${step.icon}</div><div class="step-title">${step.title}</div>`;
+    el.draggable = true;
+
+    el.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', step.id);
+      el.style.opacity = '0.7';
+    });
+
+    el.addEventListener('dragend', () => {
+      el.style.opacity = '1';
+    });
+
+    return el;
+  }
+
+  function initSteps() {
+    stepsBank.innerHTML = '';
+    // ❗ ВАЖНО: не перемешиваем — чтобы избежать путаницы при тестировании
+    stepsData.forEach(step => {
+      stepsBank.appendChild(createStepElement(step));
+    });
+    currentOrder.fill(null);
+  }
+
+  function restorePlaceholder(slot, number) {
+    while (slot.children.length > 0) {
+      slot.removeChild(slot.lastChild);
+    }
+    const placeholder = document.createElement('div');
+    placeholder.className = 'step-placeholder';
+    placeholder.textContent = number;
+    slot.appendChild(placeholder);
+  }
+
+  function setupDropZones() {
+    timelineSlots.forEach((slot, index) => {
+      slot.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        slot.style.transform = 'scale(1.05)';
+      });
+
+      slot.addEventListener('dragleave', () => {
+        slot.style.transform = 'scale(1)';
+      });
+
+      slot.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slot.style.transform = 'scale(1)';
+        const stepId = e.dataTransfer.getData('text/plain');
+        const step = stepsData.find(s => s.id === stepId);
+        if (!step) return;
+
+        // Удаляем шаг из любого места (банк или другой слот)
+        document.querySelectorAll('.draggable-step').forEach(el => {
+          if (el.dataset.id === stepId) el.remove();
+        });
+
+        // Очищаем текущий слот
+        while (slot.children.length > 0) {
+          slot.removeChild(slot.lastChild);
+        }
+
+        // Добавляем новый шаг
+        const newStep = createStepElement(step);
+        newStep.style.cursor = 'default';
+        newStep.draggable = false;
+        slot.appendChild(newStep);
+
+        currentOrder[index] = stepId;
+      });
+    });
+
+    // Банк принимает элементы
+    stepsBank.addEventListener('dragover', (e) => e.preventDefault());
+    stepsBank.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const stepId = e.dataTransfer.getData('text/plain');
+      const step = stepsData.find(s => s.id === stepId);
+      if (!step) return;
+
+      // Удаляем из любого слота
+      for (let i = 0; i < currentOrder.length; i++) {
+        if (currentOrder[i] === stepId) {
+          currentOrder[i] = null;
+          restorePlaceholder(timelineSlots[i], i + 1);
+        }
+      }
+
+      // Добавляем в банк (если ещё нет)
+      const existing = document.querySelector(`.draggable-step[data-id="${stepId}"]`);
+      if (!existing) {
+        stepsBank.appendChild(createStepElement(step));
+      }
+    });
+  }
+
+  document.getElementById('checkBtn').addEventListener('click', () => {
+    const correctIds = stepsData.map(s => s.id);
+    const userOrder = currentOrder.filter(id => id !== null);
+    if (userOrder.length !== 7) {
+      feedbackEl.textContent = "❗ Place all 7 steps first!";
+      feedbackEl.className = "feedback error";
+      return;
+    }
+    const isCorrect = userOrder.every((id, i) => id === correctIds[i]);
+    if (isCorrect) {
+      feedbackEl.innerHTML = "✅ Perfect! You’ve mastered how the web works!";
+      feedbackEl.className = "feedback success";
+      mistakes = 0;
+    } else {
+      mistakes++;
+      feedbackEl.innerHTML = mistakes >= 2 ?
+        "💡 Tip: You → DNS → Connect → Request → Server → Response → Render" :
+        "❌ Not quite. Try again!";
+      feedbackEl.className = mistakes >= 2 ? "feedback hint" : "feedback error";
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    mistakes = 0;
+    feedbackEl.textContent = '';
+    timelineSlots.forEach((slot, i) => {
+      restorePlaceholder(slot, i + 1);
+    });
+    initSteps();
+  });
+
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    feedbackEl.innerHTML = "💡 Correct order: You → DNS → Connect → Request → Server → Response → Render";
+    feedbackEl.className = "feedback hint";
+    setTimeout(() => {
+      if (!feedbackEl.innerHTML.includes("Perfect")) feedbackEl.textContent = "";
+    }, 5000);
+  });
+
+  document.getElementById('explainBtn').addEventListener('click', () => {
+    explanationPanel.classList.toggle('active');
+    const btn = document.getElementById('explainBtn');
+    btn.innerHTML = explanationPanel.classList.contains('active')
+      ? '<i class="fas fa-book"></i> Hide'
+      : '<i class="fas fa-book-open"></i> Explain';
+  });
+
+  // Запуск
+  initSteps();
+  setupDropZones();
+</script>
+
+</body>
+</html>

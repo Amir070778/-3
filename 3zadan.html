@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>How to Use Gmail – Interactive Tutorial</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #e8eaed;
+      color: #202124;
+      padding: 15px;
+    }
+    .gmail-app {
+      display: flex;
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 90vh;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #f5f5f5;
+      padding-top: 12px;
+    }
+    .compose-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #1a73e8;
+      color: white;
+      font-weight: 500;
+      padding: 12px 24px;
+      margin: 0 12px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .compose-btn:hover {
+      background: #1765c4;
+    }
+    .compose-btn:active {
+      transform: scale(0.98);
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 24px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 0 20px 20px 0;
+    }
+    .nav-item.active {
+      color: #1a73e8;
+      background: #e8f0fe;
+    }
+
+    /* Main area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .toolbar {
+      height: 56px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .email-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .email-item {
+      padding: 12px 24px;
+      border-bottom: 1px solid #f1f1f1;
+      display: flex;
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .email-item.unread {
+      background: #f8f9fa;
+      font-weight: 500;
+    }
+    .email-item:hover {
+      background: #f0f4ff;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      font-size: 16px;
+    }
+    .email-content {
+      flex: 1;
+    }
+    .email-subject {
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+    .email-preview {
+      color: #5f6368;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* Modal windows */
+    .modal {
+      position: absolute;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .compose-window {
+      bottom: 20px;
+      right: 20px;
+      width: 500px;
+    }
+    .email-viewer {
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal.show.email-viewer {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-close {
+      cursor: pointer;
+      font-size: 18px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .modal-close:hover {
+      background: #f1f1f1;
+    }
+    .modal-body {
+      padding: 16px;
+    }
+    .compose-input {
+      width: 100%;
+      padding: 8px 12px;
+      margin: 6px 0 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .compose-message {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      resize: none;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+    .btn-secondary {
+      background: #f1f1f1;
+      color: #202124;
+    }
+    .btn-success {
+      background: #34a853;
+      color: white;
+    }
+
+    .viewer-subject {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .viewer-from {
+      color: #5f6368;
+      font-size: 14px;
+    }
+    .attachment {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: #f1f1f1;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #1a73e8;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .attachment:hover {
+      background: #e8eaed;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: absolute;
+      background: #1a73e8;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .tooltip.show {
+      opacity: 1;
+    }
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 12px;
+      border: 6px solid transparent;
+      border-bottom-color: #1a73e8;
+    }
+
+    /* Footer note */
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #777;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="gmail-app" id="app">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="compose-btn" id="openCompose" data-tooltip="Click to write a new email (e.g., to your teacher)">➕ Compose</div>
+      <div class="nav-item active" data-tooltip="All incoming messages appear here">📥 Inbox</div>
+      <div class="nav-item" data-tooltip="Sent messages are stored here">📤 Sent</div>
+      <div class="nav-item" data-tooltip="Unfinished emails are saved automatically">📝 Drafts</div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="toolbar">Inbox</div>
+      <div class="email-list">
+        <div class="email-item unread" data-email="homework" data-tooltip="📎 This email contains your homework assignment (PDF file)">
+          <div class="avatar">T</div>
+          <div class="email-content">
+            <div class="email-subject">Your English Homework</div>
+            <div class="email-preview">Hi Amir, please submit your control work by Friday. 📎 homework.pdf</div>
+          </div>
+        </div>
+        <div class="email-item" data-email="github" data-tooltip="🔗 Click to confirm your account on GitHub">
+          <div class="avatar">G</div>
+          <div class="email-content">
+            <div class="email-subject">Welcome to GitHub!</div>
+            <div class="email-preview">Confirm your email to activate your account. 🔗 Confirm now</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compose Window -->
+    <div class="modal compose-window" id="composeWindow">
+      <div class="modal-header">
+        <span>New Message</span>
+        <div class="modal-close" id="closeCompose">✕</div>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="compose-input" placeholder="To" value="teacher@school.com">
+        <input type="text" class="compose-input" placeholder="Subject" value="Question about English homework">
+        <textarea class="compose-message" placeholder="Write your message...">Hi! I have a question about the control work. Could you help me?</textarea>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="sendEmail">Send</button>
+          <button class="btn btn-secondary" id="cancelCompose">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Viewer -->
+    <div class="modal email-viewer" id="emailViewer">
+      <div class="modal-header">
+        <span>Email</span>
+        <div class="modal-close" id="closeViewer">✕</div>
+      </div>
+      <div class="modal-body">
+        <div class="viewer-subject" id="viewerSubject">Loading...</div>
+        <div class="viewer-from" id="viewerFrom">From: loading@example.com</div>
+        <div id="viewerBody" style="margin-top: 16px; line-height: 1.6;">Loading...</div>
+        <a href="#" class="attachment" id="attachmentLink" style="display:none;">📎 homework.pdf</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip element -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 200; opacity: 0; visibility: hidden; transition: opacity 0.3s;">
+    <div class="success-box" style="background: white; padding: 24px; border-radius: 12px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+      <div class="success-icon" style="font-size: 48px; color: #34a853; margin-bottom: 12px;">✅</div>
+      <div><strong>Email sent successfully!</strong></div>
+      <div style="margin-top: 8px; font-size: 14px;">Your message has been delivered.</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    💡 Interactive tutorial: Hover over elements to see tips. Click "Compose" to write an email.
+  </div>
+
+  <script>
+    // Tooltip logic
+    const tooltip = document.getElementById('tooltip');
+    document.querySelectorAll('[data-tooltip]').forEach(el => {
+      el.addEventListener('mouseenter', (e) => {
+        const text = e.currentTarget.getAttribute('data-tooltip');
+        tooltip.textContent = text;
+        const rect = e.currentTarget.getBoundingClientRect();
+        tooltip.style.left = (rect.left + 10) + 'px';
+        tooltip.style.top = (rect.top - 32) + 'px';
+        tooltip.classList.add('show');
+      });
+      el.addEventListener('mouseleave', () => {
+        tooltip.classList.remove('show');
+      });
+    });
+
+    // Modal logic
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    document.getElementById('openCompose').addEventListener('click', () => openModal('composeWindow'));
+    document.getElementById('closeCompose').addEventListener('click', () => closeModal('composeWindow'));
+    document.getElementById('cancelCompose').addEventListener('click', () => closeModal('composeWindow'));
+    document.getElementById('closeViewer').addEventListener('click', () => closeModal('emailViewer'));
+
+    document.getElementById('sendEmail').addEventListener('click', () => {
+      document.getElementById('successOverlay').style.opacity = '1';
+      document.getElementById('successOverlay').style.visibility = 'visible';
+      setTimeout(() => {
+        document.getElementById('successOverlay').style.opacity = '0';
+        document.getElementById('successOverlay').style.visibility = 'hidden';
+        closeModal('composeWindow');
+      }, 2000);
+    });
+
+    document.querySelectorAll('.email-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const type = item.getAttribute('data-email');
+        if (type === 'homework') {
+          document.getElementById('viewerSubject').textContent = 'Your English Homework';
+          document.getElementById('viewerFrom').textContent = 'From: teacher@school.com';
+          document.getElementById('viewerBody').innerHTML = 'Hi Amir,<br><br>Please submit your control work by Friday.<br><br>Best regards,<br>Ms. Johnson';
+          document.getElementById('attachmentLink').style.display = 'inline-block';
+        } else if (type === 'github') {
+          document.getElementById('viewerSubject').textContent = 'Welcome to GitHub!';
+          document.getElementById('viewerFrom').textContent = 'From: noreply@github.com';
+          document.getElementById('viewerBody').innerHTML = 'Hi!<br><br>You recently signed up for GitHub. Please confirm your email address to activate your account.';
+          document.getElementById('attachmentLink').style.display = 'none';
+        }
+        openModal('emailViewer');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal')) {
+        e.target.classList.remove('show');
+      }
+    });
+  </script>
+
+</body>
+</html>
